@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Daymark is a personal to-do list for organizing tasks, tracking due dates and checking off small wins. Tasks stay in your browser.">
+  <title>Daymark — My tasks</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="tasks.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="page topbar">
+    <div class="brand"><img width="34" height="34" src="mark.svg" alt="">Daymark</div>
+    <nav aria-label="App settings">
+      <button class="icon" id="theme" aria-label="Use dark mode" title="Use dark mode" data-icon="moon"></button>
+      <button class="icon" id="help" aria-label="About Daymark" title="About Daymark" data-icon="help"></button>
+    </nav>
+  </header>
+  <main class="page">
+    <section class="landscape" aria-labelledby="title">
+      <div class="intro">
+        <time id="today"></time>
+        <h1 id="title">My tasks</h1>
+        <div class="progress">
+          <span id="summary" aria-live="polite"></span>
+          <span id="percent"></span>
+        </div>
+        <progress id="meter" max="100" value="0" aria-label="Tasks completed"></progress>
+      </div>
+    </section>
+    <p class="warning" id="storage-warning" role="alert" hidden></p>
+    <form id="add" class="composer">
+      <label class="new-title"><span data-icon="circle"></span>
+        <input type="text" id="task" autocomplete="off" placeholder="What needs to be done?" maxlength="160" aria-label="New task" required>
+      </label>
+      <div class="options">
+        <label class="control tag" title="Choose category">
+          <span data-icon="tag"></span><span id="tag-text">Category</span>
+          <select id="category" aria-label="Category"></select>
+        </label>
+        <label class="control date" title="Choose due date">
+          <span data-icon="calendar"></span><span id="date-text">Due date</span>
+          <input type="date" id="due" aria-label="Due date" min="1900-01-01" max="9999-12-31">
+        </label>
+        <button class="primary" type="submit"><span data-icon="plus"></span>Add task</button>
+      </div>
+    </form>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button type="button" data-filter="all" aria-pressed="true">All <span></span></button>
+        <button type="button" data-filter="active" aria-pressed="false">Active <span></span></button>
+        <button type="button" data-filter="completed" aria-pressed="false">Completed <span></span></button>
+      </div>
+      <div class="tools">
+        <button class="icon" id="search-toggle" aria-label="Search tasks" title="Search tasks" aria-expanded="false" aria-controls="search-row" data-icon="search"></button>
+        <label class="control sort"><span data-icon="sort"></span><span id="sort-text">Sort</span>
+          <select aria-label="Sort tasks" id="sort">
+            <option value="default">Default</option><option value="date">Due date</option>
+            <option value="newest">Newest first</option><option value="az">A to Z</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="search-row" hidden>
+      <span data-icon="search"></span><input type="search" id="search" aria-label="Search titles and categories" autocomplete="off" placeholder="Search tasks or categories…">
+      <button id="close-search" class="icon" data-icon="x" aria-label="Close search"></button>
+    </div>
+    <section class="list" aria-label="Task list">
+      <ul id="items"></ul>
+      <div id="empty" hidden>
+        <span data-icon="checklist"></span><h2></h2><p></p>
+        <button type="button" id="empty-action" class="text-button">Show all tasks</button>
+      </div>
+    </section>
+    <div class="footer"><span id="remaining"></span><button class="text-button" id="clear">Clear completed</button></div>
+    <noscript>Enable JavaScript to create and save tasks.</noscript>
+  </main>
+  <template id="item">
+    <li>
+      <label class="checkbox"><input type="checkbox"><span data-icon="check"></span></label>
+      <span class="task-name"></span>
+      <span class="badge"></span>
+      <span class="deadline"><span data-icon="calendar"></span><time></time></span>
+      <div class="actions">
+        <button type="button" class="icon edit" title="Edit task" data-icon="edit"></button>
+        <button type="button" class="icon delete" title="Delete task" data-icon="trash"></button>
+      </div>
+    </li>
+  </template>
+  <dialog id="editor" aria-labelledby="edit-heading">
+    <form id="edit-form">
+      <div class="dialog-header"><h2 id="edit-heading">Edit task</h2><button class="icon" type="button" data-close data-icon="x" aria-label="Close editor"></button></div>
+      <label class="field">Task name<input id="edit-name" required maxlength="160" autocomplete="off"></label>
+      <div class="field-pair">
+        <label class="field">Category<select id="edit-category"></select></label>
+        <label class="field">Due date<input id="edit-due" type="date" min="1900-01-01" max="9999-12-31"></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Save changes</button></div>
+    </form>
+  </dialog>
+  <dialog id="about" aria-labelledby="about-heading">
+    <div class="dialog-header"><h2 id="about-heading">About Daymark</h2><button class="icon" data-close data-icon="x" aria-label="Close help"></button></div>
+    <p>Daymark saves your list in this browser on this device. Clearing site data removes your tasks. No sign-in or syncing is required.</p>
+    <p>Use the circle to complete a task, the pencil to edit it, or the bin to delete it. You can undo a deletion for 10 seconds.</p>
+    <p>Press <kbd>/</kbd> to search, <kbd>Enter</kbd> to add a task, or <kbd>Esc</kbd> to close a dialog.</p>
+    <button class="secondary" id="samples">Remove example tasks</button>
+  </dialog>
+  <div id="toast" hidden><span role="status" id="notice"></span><button id="undo">Undo</button></div>
+</body>
+</html>
